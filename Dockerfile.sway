@@ -1,0 +1,21 @@
+FROM alpine:latest
+
+# Install Sway, Wayland, and VNC dependencies
+RUN apk add --no-cache \
+    sway \
+    foot \
+    mesa-dri-gallium \
+    xwayland \
+    wayvnc \
+    xvfb \
+    x11vnc \
+    openbox \
+    xterm
+
+# Expose VNC port
+EXPOSE 5900
+
+# Start X11 with VNC (Sway on Wayland doesn't work well with VNC, fallback to X11)
+CMD Xvfb :0 -screen 0 1024x768x16 & \
+    x11vnc -display :0 -nopw -listen 0.0.0.0 -forever & \
+    DISPLAY=:0 sway
